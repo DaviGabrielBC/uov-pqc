@@ -113,8 +113,6 @@ Check: `xt(0x8B) = 0x35`.
 |---|---|---|---|
 | 7.2 | GF(256) arithmetic | Only needed for your own AES (S-box = `gf256_inv` + an affine map) or for the other parameter sets | M5, if writing AES yourself |
 | 7.3 | Support the other three parameter sets (Ip, III, V) | `params.h` currently `#error`s on them; they need GF(256), and Ip has odd m (45) | after M10 |
-| 7.5 | The four NIST functions (`crypto_sign`, `crypto_sign_signature`, `crypto_sign_open`, `crypto_sign_verify`) must return **0 on success** and −1 on failure, but `sign()` and `verify()` return 1 = success, 0 = failure (`uint8_t`): translate in each wrapper with `return sign(...) ? 0 : -1;` / `return verify(...) ? 0 : -1;` | NIST's `PQCgenKAT_sign` stops at the first message whose `crypto_sign` or `crypto_sign_open` returns anything but 0. Forgetting one translation makes every valid signature look like a failure | M9 |
-| 7.6 | `randombytes` in its own file (`src/randombytes.c`) with NIST's exact prototype `int randombytes(unsigned char *x, unsigned long long xlen);` (returns 0 on success) | M10 builds the KAT generator with NIST's AES-256 CTR_DRBG `randombytes` **instead of** this file, so nothing else may define or depend on it. build.ps1 links every `src/*.c` into every test, so the KAT build must leave this one out | M9 |
 | 7.8 | The classic `crypto_sign_keypair` is where 3.10 (one-pass KeyGen) pays off: `compact_keygen` + `expand_epk` + `expand_esk` runs ExpandP and the P1·O products twice | 23 → about 11 ms per key pair; the KAT generator makes 100 of them | M9 or M10 |
 
 ## 8. Considered and rejected (and why)
@@ -152,3 +150,5 @@ Check: `xt(0x8B) = 0x35`.
 | — | sign.c clears its secrets before returning: `v`, `x`, `Lcol` (sign, sign_csk), `Lrow` (solve_L, after solving), `w` (calc_L_csk), `O` (sign_csk). Plain `memset` for now, see 4.1 | 2026-11-23 |
 | 1.18 (part) | verify.c includes `<string.h>`; `hash_msg` and `verify` take `size_t mlen` | 2026-11-23 |
 | 7.7 | build.ps1 links `-lbcrypt` (Windows' crypto API, home of `BCryptGenRandom`), after the source files; full suite still 12 of 12 | 2026-11-26 |
+| 7.5 | api.c translates the internal 1 = ok / 0 = failed of `sign`, `sign_csk` and `verify` into NIST's 0 / −1 (`return r ? 0 : -1;`) in `crypto_sign_signature` and `crypto_sign_verify`; `crypto_sign` / `crypto_sign_open` build on those two | 2026-12-08 |
+| 7.6 | `randombytes` lives alone in `src/randombytes.[ch]` with NIST's exact prototype and convention (0 = ok), so M10 can build the KAT generator with NIST's DRBG instead | 2026-12-08 |

@@ -24,11 +24,11 @@ void eval_public_map(uint8_t y[_PUB_M_BYTE], const uint8_t epk[_EPK_BYTE], const
 
 uint8_t verify(const uint8_t epk[_EPK_BYTE], const uint8_t *M, size_t mlen, const uint8_t sig[OV_SIGNATUREBYTES]){
     uint8_t t[_PUB_M_BYTE];
-    hash_msg(t, M, mlen, sig+_PUB_N_BYTE); // convention
+    hash_msg(t, M, mlen, sig+_PUB_N_BYTE);
     
     uint8_t y[_PUB_M_BYTE];
     eval_public_map(y, epk, sig);
     
-    return (memcmp(y, t, _PUB_M_BYTE) == 0);
+    return (memcmp(y, t, _PUB_M_BYTE) == 0); // convention should be 0 = success, -1 = fail
 }
 

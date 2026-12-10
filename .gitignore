@@ -1,8 +1,10 @@
-<<<<<<< HEAD
+
 build/
 nul
 .temp/
-=======
+docs/relatorio/
+docs/GUIDE.md
+
 # Prerequisites
 *.d
 
@@ -58,4 +60,3 @@ dkms.conf
 
 # debug information files
 *.dwo
->>>>>>> 0debaf6fc8a118621009dc8b0837fb386edf8863
