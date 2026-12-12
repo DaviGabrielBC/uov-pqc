@@ -96,6 +96,22 @@ static inline void mix_columns(uint8_t s[16]){
     for(unsigned i = 0; i < 16; i++) s[i] = temp[i];
 }
 
+static inline void rot_word(uint8_t w[4]){
+    uint8_t aux = w[0];
+    
+    for(unsigned i = 0; i < 3; i++)
+        w[i] = w[i+1];
+
+    w[3] = aux;
+}
+
+static inline void sub_word(uint8_t w[4]){
+    for(unsigned i = 0; i < 4; i++)
+        w[i] = SBOX[w[i]];
+}
+
+
+
 void aes_encrypt_block(uint8_t out[16], const uint8_t in[16], const uint8_t *rk, unsigned nr){
     uint8_t temp[16];
     for(unsigned i = 0; i < 16; i++)
@@ -110,7 +126,9 @@ void aes_encrypt_block(uint8_t out[16], const uint8_t in[16], const uint8_t *rk,
         add_round_key(temp, rk + (uint8_t) (round << 4));
     }
 
-    sub_bytes(temp); shift_rows(temp); add_round_key(temp, rk + (uint8_t) (nr << 4));
+    sub_bytes(temp); 
+    shift_rows(temp); 
+    add_round_key(temp, rk + (uint8_t) (nr << 4));
 
     for(unsigned i = 0; i < 16; i++)
         out[i] = temp[i];
@@ -139,5 +157,27 @@ void aes128_ctr(uint8_t *out, size_t len, const uint8_t key[16]){
         }
         
         b++;
+    }
+}
+
+void aes256_key_expansion(uint8_t rk[240], const uint8_t key[32]){
+    uint8_t temp[4];
+    unsigned i = 0, j = 0;
+
+    for(i = 0; i < 32; i++) rk[i] = key[i];
+    
+    for(i = 8; i < 60; i++){
+        for(j = 0; j < 4; j++)
+            temp[j] =  rk[((i-1) << 2) + j];
+
+        if(i % 8 == 0){
+            rot_word(temp); sub_word(temp);
+            temp[0] ^= RCON[(i >> 3) - 1];
+        }else if(i % 4 == 0){
+            sub_word(temp);
+        }
+
+        for(j = 0; j < 4; j++)
+            rk[(i << 2) + j] = rk[(i << 2) + j - 32] ^ temp[j];
     }
 }
