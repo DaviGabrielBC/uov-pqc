@@ -91,9 +91,6 @@ void shake256_absorb(shake256_ctx *c, const uint8_t *in, size_t len){
 }
 
 void shake256_finalize(shake256_ctx *c){
-    unsigned idx = ((c->pos) >> 3);
-    unsigned offset = (c->pos & 0x7);
-
     state_xor_byte(c->A, c->pos, 0x1F);
     state_xor_byte(c->A, 135, 0x80);
     keccak_f1600(c->A);

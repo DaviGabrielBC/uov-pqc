@@ -29,6 +29,6 @@ uint8_t verify(const uint8_t epk[_EPK_BYTE], const uint8_t *M, size_t mlen, cons
     uint8_t y[_PUB_M_BYTE];
     eval_public_map(y, epk, sig);
     
-    return (memcmp(y, t, _PUB_M_BYTE) == 0); // convention should be 0 = success, -1 = fail
+    return (memcmp(y, t, _PUB_M_BYTE) == 0); // 1 = success, 0 = fail
 }
 
